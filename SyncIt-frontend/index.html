@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e2327">
+  <title>SyncIt — listen together</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body data-role="guest">
+  <template id="disc-template">
+    <svg viewBox="0 0 400 400" aria-hidden="true">
+      <circle cx="200" cy="200" r="196" fill="#14181b" />
+      <g class="vinyl-spin" fill="none" stroke="#e8e3d6" stroke-opacity=".075">
+        <circle cx="200" cy="200" r="184" /><circle cx="200" cy="200" r="174" />
+        <circle cx="200" cy="200" r="150" /><circle cx="200" cy="200" r="138" />
+        <circle cx="200" cy="200" r="127" /><circle cx="200" cy="200" r="116" />
+      </g>
+      <circle cx="200" cy="200" r="162" fill="none" stroke="#363d43" stroke-width="3" />
+      <circle class="progress-ring" cx="200" cy="200" r="162" fill="none" stroke="#8fb09a"
+        stroke-width="3" stroke-linecap="round" transform="rotate(-90 200 200)"
+        stroke-dasharray="1017.9" stroke-dashoffset="1017.9" />
+    </svg>
+  </template>
+
+  <main>
+    <section class="screen entry-screen is-visible" id="entry-screen" aria-labelledby="entry-title">
+      <header class="topbar"><a class="wordmark" href="/">SyncIt<span>.</span></a><span class="top-note">A little closer, in time.</span></header>
+      <div class="entry-layout">
+        <div class="entry-art" aria-hidden="true"><div class="disc entry-disc"><div class="disc-label"><span>side<br>by<br>side</span></div></div><span class="orbit-note">33⅓ RPM · together</span></div>
+        <div class="entry-copy">
+          <p class="kicker">LISTENING, SHARED</p>
+          <h1 id="entry-title">Hear it together,<br><em>wherever you are.</em></h1>
+          <p class="intro">One room. One record. Everyone listening in sync, each on their own headphones.</p>
+          <form id="join-form" class="entry-form">
+            <label for="room-code">Have a room code?</label>
+            <div class="inline-field"><input id="room-code" name="room" autocomplete="off" maxlength="8" placeholder="e.g. k7f2a9x1"><button class="arrow-button" type="submit" aria-label="Continue with room code">↗</button></div>
+            <label for="guest-name" class="name-label">Your name in the room</label>
+            <div class="inline-field"><input id="guest-name" name="username" autocomplete="nickname" maxlength="40" placeholder="Name"></div>
+          </form>
+          <div class="entry-divider"><span>or</span></div>
+          <form id="create-form" class="entry-form create-form">
+            <label for="host-name">Start a listening room</label>
+            <div class="inline-field"><input id="host-name" name="host" maxlength="40" autocomplete="nickname" placeholder="Your name"><button class="text-button" type="submit">Make a room <span aria-hidden="true">↗</span></button></div>
+          </form>
+          <p class="entry-message" id="entry-message" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <footer class="entry-footer"><span>Made for the songs that sound better shared.</span><span>Bring your headphones.</span></footer>
+    </section>
+
+    <section class="screen room-screen" id="room-screen" aria-label="Listening room" hidden>
+      <header class="topbar room-topbar">
+        <a class="wordmark" href="/">SyncIt<span>.</span></a>
+        <div class="room-meta"><span class="live-dot"></span><span>ROOM</span><strong id="room-code-label"></strong></div>
+        <button class="quiet-button" id="leave-button" type="button">Leave room <span aria-hidden="true">↗</span></button>
+      </header>
+
+      <div class="room-layout">
+        <section class="listening-column" aria-label="Now playing">
+          <p class="kicker now-kicker"><span class="live-dot"></span> NOW PLAYING</p>
+          <div class="player-art" id="player-art">
+            <div class="disc player-disc" id="record-disc">
+              <div class="disc-label"><span id="record-title">Nothing<br>playing</span><small id="record-credit">Add a song to begin</small></div>
+              <div class="listener-orbit" id="listener-orbit" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="track-caption"><span class="eyebrow">ON THIS SIDE</span><span id="track-caption">Your room is ready</span></div>
+          <div class="timeline">
+            <input id="seek-slider" type="range" min="0" max="1000" value="0" aria-label="Seek in song" disabled>
+            <div class="time-labels"><span id="elapsed-time">0:00</span><span id="duration-time">0:00</span></div>
+          </div>
+          <div class="playback-controls">
+            <button class="round-control host-control" id="skip-button" type="button" aria-label="Skip to next song" title="Skip">↠</button>
+            <button class="play-control host-control" id="play-button" type="button">Play</button>
+            <button class="round-control sound-control" id="sound-button" type="button" aria-label="Enable audio" title="Enable audio">♫</button>
+          </div>
+          <p class="playback-note" id="playback-note" aria-live="polite">The host controls playback for everyone.</p>
+          <audio id="room-audio" preload="auto"></audio>
+        </section>
+
+        <aside class="room-sidebar">
+          <section class="sidebar-section people-section">
+            <div class="section-heading"><div><p class="kicker">THE ROOM</p><h2>Listening with</h2></div><span class="count" id="people-count">0</span></div>
+            <div class="people-list" id="people-list"></div>
+          </section>
+
+          <section class="sidebar-section queue-section">
+            <div class="section-heading"><div><p class="kicker">THE NEXT SIDE</p><h2>On the queue</h2></div><span class="count" id="queue-count">0</span></div>
+            <ol class="queue-list" id="queue-list"></ol>
+            <label class="upload-well" id="upload-well" for="song-file">
+              <span class="upload-mark" aria-hidden="true">＋</span><span><strong>Add a song</strong><small>Drop an audio file or browse</small></span>
+              <input id="song-file" type="file" accept=".mp3,.wav,.ogg,.m4a,.flac,audio/*">
+            </label>
+            <p class="upload-message" id="upload-message" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="invite-card" id="invite-card">
+            <div class="invite-copy"><p class="kicker">PASS IT AROUND</p><h2>Good songs<br>travel.</h2><p>On the same Wi-Fi? Let someone in.</p><button class="quiet-button invite-toggle" id="invite-toggle" type="button">Show room invite <span aria-hidden="true">↗</span></button></div>
+            <div class="invite-code" id="invite-code" hidden><img id="invite-qr" alt="QR code to join this room"><a id="invite-link" href="#" target="_blank" rel="noreferrer"></a></div>
+          </section>
+        </aside>
+      </div>
+      <footer class="room-footer"><span>Let the room breathe.</span><span id="connection-status">Connecting…</span></footer>
+    </section>
+  </main>
+</body>
+</html>
